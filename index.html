@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Skillora adalah template dashboard pembelajaran untuk kursus, tugas, jadwal, dan aktivitas belajar." />
+  <title>Skillora — Learning Management Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script type="module" src="/src/dashboard.js"></script>
+</head>
+<body class="bg-white text-slate-900 overflow-hidden h-dvh w-screen flex select-none">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobileBackdrop" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] z-40 hidden lg:hidden transition-opacity" onclick="skillora.closeMobileSidebar()"></div>
+
+  <!-- LEFT SIDEBAR -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-[224px] flex-shrink-0 bg-white border-r border-slate-100 flex flex-col transition-all duration-300 -translate-x-full lg:translate-x-0">
+    <!-- Brand Header (Exact 72px height matching Topbar) -->
+    <div class="brand-wrap h-[72px] px-6 flex items-center gap-3 flex-shrink-0">
+      <div class="w-8 h-8 flex items-center justify-center flex-shrink-0">
+        <!-- Custom Sharp Geometric SVG Logo (Replaces Learnbox X-dots with Skillora Indigo Emblem) -->
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Skillora Logo">
+          <rect x="2" y="2" width="9.5" height="9.5" rx="3" fill="#4F46E5"/>
+          <rect x="16.5" y="2" width="9.5" height="9.5" rx="4.75" fill="#818CF8"/>
+          <rect x="2" y="16.5" width="9.5" height="9.5" rx="4.75" fill="#0D9488"/>
+          <rect x="16.5" y="16.5" width="9.5" height="9.5" rx="3" fill="#4F46E5"/>
+          <circle cx="14" cy="14" r="3" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <span class="brand-text text-[19px] font-extrabold tracking-tight text-slate-900">Skillora</span>
+      <button type="button" onclick="skillora.closeMobileSidebar()" class="ml-auto lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup menu">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Collapse Toggle Button on Vertical Divider (1:1 Screenshot Detail) -->
+    <button
+      id="sidebarCollapseBtn"
+      type="button"
+      onclick="skillora.toggleSidebarCollapse()"
+      data-tooltip="Perkecil / Perluas Sidebar"
+      class="has-tooltip hidden lg:flex items-center justify-center w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-300 shadow-xs absolute -right-3 top-[24px] z-40 transition-all"
+      aria-label="Toggle Sidebar"
+    >
+      <i id="collapseIcon" data-lucide="chevron-left" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+    </button>
+
+    <!-- Primary Navigation (Independent Scroll) -->
+    <nav class="flex-1 overflow-y-auto py-4 space-y-1.5" aria-label="Menu Utama">
+      <button type="button" data-nav="dashboard" onclick="skillora.navigateTo('dashboard')" class="nav-item active w-full flex items-center gap-3.5 px-6 py-2.5 text-[14px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50/80">
+        <i data-lucide="layout-grid" class="w-[18px] h-[18px] flex-shrink-0"></i>
+        <span class="sidebar-label">Dashboard</span>
+      </button>
+      <button type="button" data-nav="activity" onclick="skillora.navigateTo('activity')" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-[14px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50/80">
+        <i data-lucide="trending-up" class="w-[18px] h-[18px] flex-shrink-0"></i>
+        <span class="sidebar-label">Activity</span>
+      </button>
+      <button type="button" data-nav="courses" onclick="skillora.navigateTo('courses')" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-[14px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50/80">
+        <i data-lucide="book-open" class="w-[18px] h-[18px] flex-shrink-0"></i>
+        <span class="sidebar-label">Courses</span>
+      </button>
+      <button type="button" data-nav="assignments" onclick="skillora.navigateTo('assignments')" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-[14px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50/80">
+        <i data-lucide="file-text" class="w-[18px] h-[18px] flex-shrink-0"></i>
+        <span class="sidebar-label">Assignments</span>
+      </button>
+      <button type="button" data-nav="messages" onclick="skillora.navigateTo('messages')" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-[14px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50/80">
+        <i data-lucide="mail" class="w-[18px] h-[18px] flex-shrink-0"></i>
+        <span class="sidebar-label">Messages</span>
+        <span id="sidebarMsgBadge" class="nav-badge ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">2</span>
+      </button>
+
+      <div class="mx-6 my-4 border-t border-slate-100"></div>
+    </nav>
+
+    <!-- Bottom Pinned Settings -->
+    <div class="py-5 border-t border-slate-100/70 flex-shrink-0">
+      <button type="button" data-nav="settings" onclick="skillora.navigateTo('settings')" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-[14px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50/80">
+        <i data-lucide="settings" class="w-[18px] h-[18px] flex-shrink-0"></i>
+        <span class="sidebar-label">Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN SHELL -->
+  <div class="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden bg-white">
+    <!-- STICKY TOPBAR (Exact 72px Height) -->
+    <header class="sticky top-0 z-30 h-[72px] bg-white/95 backdrop-blur-md border-b border-slate-100 px-5 lg:px-8 flex items-center justify-between flex-shrink-0 gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="skillora.openMobileSidebar()" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Buka menu navigasi">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="topbarGreeting" class="text-[20px] sm:text-[22px] font-bold tracking-tight text-slate-900 truncate">Hi, Clara! 👋</h1>
+          <div id="topbarBreadcrumb" class="hidden text-[12px] text-slate-400 font-medium flex items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Search, Notification Bell, Profile Avatar Dropdown -->
+      <div class="flex items-center gap-2 sm:gap-3.5 relative">
+        <!-- Expandable Global Search -->
+        <div class="relative flex items-center">
+          <div id="globalSearchWrap" class="hidden sm:flex items-center transition-all duration-200 overflow-hidden w-0 opacity-0">
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="Cari kursus, tugas, jadwal..."
+              oninput="skillora.handleGlobalSearch(this.value)"
+              class="w-52 lg:w-64 pl-3.5 pr-8 py-1.5 text-[13px] bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-700"
+            />
+          </div>
+          <button
+            id="globalSearchToggle"
+            type="button"
+            onclick="skillora.toggleGlobalSearch()"
+            data-tooltip="Pencarian Global"
+            class="has-tooltip p-2 rounded-full text-slate-500 hover:text-indigo-600 hover:bg-indigo-50/70 transition-colors"
+            aria-label="Cari"
+          >
+            <i data-lucide="search" class="w-[19px] h-[19px]"></i>
+          </button>
+          <!-- Global Search Results Dropdown -->
+          <div id="globalSearchDropdown" class="hidden absolute right-0 top-[46px] w-80 bg-white rounded-2xl border border-slate-100 shadow-dropdown p-2 z-50">
+            <div id="globalSearchResults" class="max-h-72 overflow-y-auto divide-y divide-slate-50"></div>
+          </div>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button
+            id="notifToggleBtn"
+            type="button"
+            onclick="skillora.toggleDropdown('notifDropdown')"
+            data-tooltip="Notifikasi"
+            class="has-tooltip relative p-2 rounded-full text-slate-500 hover:text-indigo-600 hover:bg-indigo-50/70 transition-colors"
+            aria-label="Notifikasi"
+          >
+            <i data-lucide="bell" class="w-[19px] h-[19px]"></i>
+            <span id="notifDot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
+          <!-- Notification Dropdown -->
+          <div id="notifDropdown" class="dropdown-panel hidden absolute right-0 top-[48px] w-80 sm:w-96 bg-white rounded-2xl border border-slate-100 shadow-dropdown z-50 overflow-hidden animate-modal">
+            <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-[14px] font-bold text-slate-900">Notifikasi</span>
+                <span id="notifCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">3 baru</span>
+              </div>
+              <button type="button" onclick="skillora.markAllNotificationsRead()" class="text-[12px] font-semibold text-indigo-600 hover:text-indigo-700">Tandai semua dibaca</button>
+            </div>
+            <div id="notifList" class="max-h-80 overflow-y-auto divide-y divide-slate-50"></div>
+          </div>
+        </div>
+
+        <!-- User Profile Avatar + Dropdown -->
+        <div class="relative">
+          <button
+            id="profileToggleBtn"
+            type="button"
+            onclick="skillora.toggleDropdown('profileDropdown')"
+            class="flex items-center gap-2 p-1 pr-2 rounded-full hover:bg-slate-50 transition-colors"
+            aria-label="Menu Profil"
+          >
+            <div class="relative">
+              <img
+                id="topbarAvatar"
+                src="./avatars/clara.jpg"
+                alt="Clara Wijaya"
+                onerror="skillora.handleAvatarError(this, 'CW', '#4F46E5')"
+                class="w-9 h-9 rounded-full object-cover ring-2 ring-emerald-100"
+              />
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+          </button>
+          <!-- Profile Dropdown -->
+          <div id="profileDropdown" class="dropdown-panel hidden absolute right-0 top-[50px] w-60 bg-white rounded-2xl border border-slate-100 shadow-dropdown p-2 z-50 animate-modal">
+            <div class="px-3 py-2.5 border-b border-slate-100 mb-1">
+              <p id="profileMenuName" class="text-[13.5px] font-bold text-slate-900">Clara Wijaya</p>
+              <p id="profileMenuEmail" class="text-[12px] text-slate-400 truncate">clara.wijaya@skillora.id</p>
+            </div>
+            <button type="button" onclick="skillora.closeAllDropdowns(); skillora.navigateTo('settings')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400"></i> Profil & Preferensi
+            </button>
+            <button type="button" onclick="skillora.closeAllDropdowns(); skillora.openPremiumModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-indigo-600 hover:bg-indigo-50">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Upgrade Skillora Pro
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button type="button" onclick="skillora.closeAllDropdowns(); skillora.openConfirmResetModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-rose-600 hover:bg-rose-50">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Data Default
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE MAIN CONTENT -->
+    <main id="mainContent" class="flex-1 overflow-y-auto px-5 lg:px-8 py-6 bg-white">
+      <!-- Dynamic SPA View Container -->
+    </main>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4" onclick="skillora.handleOverlayClick(event, 'modalOverlay')">
+    <div id="modalBox" class="bg-white rounded-2xl border border-slate-100 shadow-dropdown w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-modal" onclick="event.stopPropagation()">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+        <h3 id="modalTitle" class="text-[16px] font-bold text-slate-900">Modal</h3>
+        <button type="button" onclick="skillora.closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Tutup modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="px-6 py-5 overflow-y-auto flex-1 select-text"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DETAIL DRAWER -->
+  <div id="drawerOverlay" class="fixed inset-0 z-50 hidden justify-end bg-slate-900/35 backdrop-blur-[2px]" onclick="skillora.handleOverlayClick(event, 'drawerOverlay')">
+    <div id="drawerBox" class="bg-white w-full max-w-md h-full shadow-dropdown border-l border-slate-100 flex flex-col animate-drawer" onclick="event.stopPropagation()">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+        <h3 id="drawerTitle" class="text-[16px] font-bold text-slate-900">Detail</h3>
+        <button type="button" onclick="skillora.closeDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Tutup panel detail">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="drawerBody" class="p-6 overflow-y-auto flex-1 select-text"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>
+
+</body>
+</html>
