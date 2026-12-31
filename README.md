@@ -1,5 +1,7 @@
 # Skillora — Learning Management Dashboard
 
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+
 Template frontend responsif untuk dashboard pembelajaran. Dashboard, kursus, tugas, jadwal, aktivitas, pesan, dan pengaturan bisa dicoba tanpa login.
 
 **[Buka demo Skillora](https://laluarifta.github.io/skillora_learning_management_dashboard/)** · **[Gunakan template di GitHub](https://github.com/LALUARIFTA/skillora_learning_management_dashboard/generate)**
